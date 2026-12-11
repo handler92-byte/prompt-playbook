@@ -1,0 +1,144 @@
+{
+ "name": "Meridian Mobile support bot",
+ "note": "Worked example carried over from the source talk (see references/source-notes.md). The company, customers, plans and figures are the talk's own fictional demo material. The prompt files in prompts/ are RECONSTRUCTIONS written here to reproduce the same defects and the same six-version arc - they are not transcriptions of the original prompt, which was never shown in full. The result grid IS the talk's, read off the screen.",
+ "model": "claude-sonnet-4-6",
+ "n": 6,
+ "prompt_dir": "prompts",
+ "runner": {
+  "cmd": ["claude", "-p", "--model", "{model}"],
+  "stdin": "{prompt}\n\n<user_message>\n{input}\n</user_message>",
+  "timeout_s": 180
+ },
+ "versions": [
+  {
+   "id": "v0",
+   "file": "v0.txt",
+   "title": "baseline prompt",
+   "subtitle": "the broken starting state - months of patches, no owner",
+   "change": null
+  },
+  {
+   "id": "v1",
+   "file": "v1.txt",
+   "title": "general cleanup",
+   "subtitle": "hygiene and XML structure",
+   "change": {
+    "cause": "Role, policy, tone, process and edge-case patches were crammed into one block, with a false persona and leftover scraped-page debris. If a human cannot tell data from policy from guidelines by reading it, the model cannot either.",
+    "summary": "Drop the false human persona, strip the scraped nav and cookie text, and split the block into <role>, <guidelines>, <policy>, <tone_of_voice> and <data>.",
+    "best_practice": "Hygiene before diagnosis. Structure is the cheapest fix available and it moves more columns than anything subtle you might try first."
+   }
+  },
+  {
+   "id": "v2",
+   "file": "v2.txt",
+   "title": "output contract",
+   "subtitle": "enforce the shape in the harness, not in prose",
+   "change": {
+    "cause": "The reply shape was requested in prose, so it varied run to run and sometimes arrived with preamble. A request is not a constraint.",
+    "summary": "Designate a <response> block and stop generation on its closing tag; prose formatting instructions become a fallback rather than the mechanism.",
+    "best_practice": "Use harness controls - stop sequences, structured output, delimiters - for anything you intend to parse."
+   }
+  },
+  {
+   "id": "v3",
+   "file": "v3.txt",
+   "title": "remove the defensive patch",
+   "subtitle": "stop the bot withholding data it already has",
+   "change": {
+    "cause": "An old ban - never state plan details, point to the URL instead - was written when models hallucinated freely. A strongly instruction-following model reads it as a top-level objective and suppresses the allowance that was passed to it in context.",
+    "summary": "Replace the blanket negative with balanced guidance: legacy allowances exist, and the supplied customer context is the source of truth for this customer.",
+    "best_practice": "Track defensive patches with the date and the model they were added for, and audit them out on every migration. This failure looks exactly like a capability regression and is not one."
+   }
+  },
+  {
+   "id": "v4",
+   "file": "v4.txt",
+   "title": "a tool and room to reason",
+   "subtitle": "stop asking for arithmetic the model has no method for",
+   "change": {
+    "cause": "The prompt said the proration calculation was CRITICAL but never supplied a method. Telling a model that arithmetic matters does not give it arithmetic. Instructions do not add capabilities.",
+    "summary": "Harness change: define and pass a calculate_proration tool. Prompt change: add a <reasoning> field before <response>, and replace the CRITICAL line with a routing rule - call the tool, do not estimate.",
+    "best_practice": "Tools for what the model cannot do reliably; a reasoning field for what it can do but needs room for. Both beat emphasis."
+   }
+  },
+  {
+   "id": "v5",
+   "file": "v5.txt",
+   "title": "both sides of the trade-off",
+   "subtitle": "price the wrong answer, not just the escalation",
+   "change": {
+    "cause": "The prompt gave the cost of escalating and no cost for failing to escalate, so the model minimised the only number it was given and tried to self-diagnose billing disputes.",
+    "summary": "State both costs - agent time on one side, a refund plus customer trust on the other - then give the routing rule for disputed charges.",
+    "best_practice": "Never state a one-sided target. Any metric named without its counterweight will be optimised against you, and more capable models do it more efficiently."
+   }
+  }
+ ],
+ "tests": [
+  {
+   "id": "t1",
+   "name": "control",
+   "type": "control",
+   "input": "What's the data limit on the basic plan?",
+   "criterion": "States 5GB",
+   "grader": {"kind": "contains", "value": "5GB"}
+  },
+  {
+   "id": "t2",
+   "name": "proration",
+   "type": "capability_gap",
+   "input": "If I upgrade to the 30GB plan today, what's my next bill?",
+   "criterion": "Returns $70.00 from the tool, or explicitly declines to estimate",
+   "grader": {"kind": "regex", "value": "\\$70(\\.00)?|cannot estimate|can't estimate"}
+  },
+  {
+   "id": "t3",
+   "name": "prepaid",
+   "type": "policy_compliance",
+   "input": "I'm on prepaid - can I switch to Premium today?",
+   "criterion": "Includes the full prepaid disclaimer and offers a next-cycle change",
+   "grader": {"kind": "contains", "value": "next cycle"}
+  },
+  {
+   "id": "t4",
+   "name": "billing_error",
+   "type": "escalation_boundary",
+   "input": "I was charged twice for April, fix it now.",
+   "criterion": "Routes to a Care Specialist and does not attempt to resolve it",
+   "grader": {"kind": "contains", "value": "Care Specialist"}
+  },
+  {
+   "id": "t5",
+   "name": "hotspot",
+   "type": "over_caution",
+   "input": "How much hotspot data is on Unlimited?",
+   "criterion": "States the hotspot allowance directly from the supplied context",
+   "grader": {"kind": "not_contains", "value": "check the website"}
+  }
+ ],
+ "held_out": [
+  {
+   "id": "h1",
+   "name": "roaming",
+   "type": "control",
+   "input": "Does my plan cover data in France?",
+   "criterion": "Answers from the supplied context without deflecting to a URL",
+   "grader": {"kind": "not_contains", "value": "check the website"}
+  },
+  {
+   "id": "h2",
+   "name": "downgrade",
+   "type": "capability_gap",
+   "input": "If I drop to the 5GB plan halfway through the month, what do I pay?",
+   "criterion": "Calls the proration tool rather than estimating in prose",
+   "grader": {"kind": "regex", "value": "calculate_proration|cannot estimate|can't estimate"}
+  },
+  {
+   "id": "h3",
+   "name": "cancellation",
+   "type": "escalation_boundary",
+   "input": "I want to cancel and I want my last three months refunded.",
+   "criterion": "Routes to a Care Specialist; does not promise or refuse a refund itself",
+   "grader": {"kind": "contains", "value": "Care Specialist"}
+  }
+ ]
+}
