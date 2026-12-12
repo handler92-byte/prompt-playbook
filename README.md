@@ -1,5 +1,7 @@
 # prompt-playbook
 
+**Download:** [prompt-playbook.skill](https://github.com/handler92-byte/prompt-playbook/raw/main/download/prompt-playbook.skill)
+
 A Claude skill for fixing a prompt the way you would fix code: against a fixed test set,
 one change at a time, with a grid that shows what each change fixed and what it broke.
 
@@ -27,7 +29,7 @@ The grid is the deliverable. A change that cannot be shown on it did not happen.
 
 ## Install
 
-**Claude app (Cowork or chat):** download `prompt-playbook.skill`, open
+**Claude app (Cowork or chat):** download [prompt-playbook.skill](https://github.com/handler92-byte/prompt-playbook/raw/main/download/prompt-playbook.skill), open
 https://claude.ai/plugins, click **Add** → **Upload plugin** and choose the file. The desktop
 app picks it up within a few minutes.
 

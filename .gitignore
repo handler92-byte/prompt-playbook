@@ -1,5 +1,4 @@
 __pycache__/
 *.pyc
-*.skill
 dashboard.html
 runs/

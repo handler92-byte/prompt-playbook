@@ -39,9 +39,9 @@ import re
 import sys
 import zipfile
 
-EXCLUDE_FILES = {"MIRROR.md", "README.md"}  # README.md is for GitHub readers, not part of the skill
+EXCLUDE_FILES = {"MIRROR.md", "README.md", ".gitignore"}  # README.md is for GitHub readers, not part of the skill
 # _backup / runs: working material beside a skill, never part of what is uploaded (17.11.2026)
-EXCLUDE_DIRS = {"__pycache__", "_backup", "runs"}
+EXCLUDE_DIRS = {"__pycache__", "_backup", "runs", "download", ".git"}
 EXCLUDE_FILE_RX = re.compile(r"\.bak(-|$)|\.pyc$")
 TEXTISH = {".md", ".txt", ".py", ".json", ".yaml", ".yml"}
 
