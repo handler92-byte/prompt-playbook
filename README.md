@@ -68,6 +68,12 @@ Code w/ Claude 2026, London. `references/source-notes.md` separates what came fr
 from what was added here. This is an independent adaptation, not affiliated with or endorsed
 by Anthropic or the speaker.
 
+## Author
+
+Made by Menachem Handler. More of what I build with Claude, including my organization drawn
+as a subway map, is on my Claude Explore profile:
+[claude.ai/u/menachemhandler](https://claude.ai/u/menachemhandler).
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
